@@ -599,7 +599,7 @@ export default function App() {
   const [componentFilter, setComponentFilter] = useState("");
 
   useEffect(() => {
-    fetch("/flows.json")
+    fetch(`${import.meta.env.BASE_URL}flows.json`)
       .then(r => r.json())
       .then((d: FlowsData | any[]) => {
         if (Array.isArray(d)) {
