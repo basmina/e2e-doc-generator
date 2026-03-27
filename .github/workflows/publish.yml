@@ -65,12 +65,12 @@ jobs:
         run: cd viewer-ui && npm ci
 
       # ── Re-analyze from Angular source ───────────────────────────────────
-      # This runs the analyzer against the actual Angular tsconfig.
-      # The tsconfig branch/version used = whatever branch was checked out above.
-      - name: Analyze Angular source → generate flows.json
-        run: npm run analyze:sync
-        # If Angular source is not available (e.g. private repo without submodule),
-        # comment out this step — the committed docs/flows.json will be used instead.
+      # The Angular source is NOT available in CI (it lives on your local machine).
+      # The committed viewer-ui/public/flows.json is used as-is.
+      # To update the published docs, run `npm run refresh` locally then push.
+      # (If you add the Angular repo as a git submodule, uncomment this step.)
+      # - name: Analyze Angular source → generate flows.json
+      #   run: npm run analyze:sync
 
       # ── Build the static React viewer ────────────────────────────────────
       - name: Build viewer
