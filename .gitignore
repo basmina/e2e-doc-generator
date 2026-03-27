@@ -1,0 +1,33 @@
+# Tunnel binary (downloaded separately)
+cloudflared
+
+# Generated data — teammates run `npm run analyze:sync` to generate their own
+docs/flows.json
+viewer-ui/public/flows.json:Zone.Identifier
+
+# Dependencies
+node_modules/
+viewer-ui/node_modules/
+
+# Build output
+viewer-ui/dist/
+viewer-ui/.vite/
+
+# Generated data  (commit docs/flows.json if you want to share a snapshot)
+# docs/flows.json   ← uncomment to ignore generated data
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# TypeScript build info
+*.tsbuildinfo
+dist/

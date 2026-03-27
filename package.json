@@ -1,0 +1,40 @@
+{
+  "name": "e2e-doc-generator",
+  "version": "1.0.0",
+  "description": "AI-assisted static analysis tool that auto-generates interactive E2E flow documentation from any Angular codebase",
+  "keywords": ["angular", "documentation", "e2e", "ast", "ts-morph", "react", "devtools"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_ORG/e2e-doc-generator.git"
+  },
+  "scripts": {
+    "analyze":        "ts-node src/analyzer.ts",
+    "sync":           "cp docs/flows.json viewer-ui/public/flows.json && echo '✅ flows.json synced to viewer'",
+    "analyze:sync":   "npm run analyze && npm run sync",
+    "watch":          "ts-node src/analyzer.ts --watch",
+    "viewer":         "cd viewer-ui && npm run dev",
+    "dev":            "concurrently --names \"ANALYZER,VIEWER\" --prefix-colors \"cyan,green\" \"npm run watch\" \"npm run viewer\"",
+    "build:viewer":   "cd viewer-ui && npm run build",
+    "build:export":   "npm run analyze:sync && npm run build:viewer && echo '🎉 Static site ready in viewer-ui/dist/'",
+    "share":          "npm run build:export && docker rm -f e2e-docs 2>/dev/null; docker run -d --name e2e-docs --restart unless-stopped -p 8081:80 -v $(pwd)/viewer-ui/dist:/usr/share/nginx/html:ro nginx:alpine && echo '🌐 Local: http://$(hostname -I | awk \"{print \\$1}\"):8081'",
+    "refresh":        "npm run analyze:sync && npm run build:viewer && echo '✅ Docs refreshed — teammates see the update immediately'",
+    "tunnel":         "./cloudflared tunnel --url http://localhost:8081 2>&1 | grep -E 'trycloudflare|https://'",
+    "share:public":   "npm run share && sleep 3 && npm run tunnel",
+    "deploy:netlify": "npm run build:export && npx netlify-cli deploy --dir=viewer-ui/dist --prod",
+    "docker:build":   "docker build -t e2e-doc-generator .",
+    "docker:run":     "docker run -p 8080:80 e2e-doc-generator"
+  },
+  "dependencies": {
+    "fast-glob": "^3.3.3",
+    "glob": "^13.0.6",
+    "ts-morph": "^27.0.2",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "chokidar": "^5.0.0",
+    "concurrently": "^9.2.1",
+    "ts-node": "^10.9.2"
+  }
+}

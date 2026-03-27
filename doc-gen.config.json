@@ -1,0 +1,13 @@
+{
+  "projectPath":     "/path/to/your/angular-app/src",
+  "tsConfigPath":    "/path/to/your/angular-app/src/tsconfig.json",
+  "outputDir":       "./docs",
+  "publicDir":       "./viewer-ui/public",
+  "ignore": [
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "**/node_modules/**",
+    "**/*.d.ts"
+  ],
+  "watchDebounceMs": 1500
+}

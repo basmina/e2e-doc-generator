@@ -1,0 +1,7 @@
+{
+  "generatedAt": "2026-03-27T00:00:00.000Z",
+  "_note": "This is a sample. Run `npm run analyze:sync` against your Angular project to generate real data.",
+  "stats": { "components": 0, "services": 0, "rawFlows": 0, "e2eChains": 0, "uniqueApis": 0 },
+  "chains": [],
+  "rawFlows": []
+}

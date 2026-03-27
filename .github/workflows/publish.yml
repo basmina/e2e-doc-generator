@@ -1,0 +1,90 @@
+name: Publish E2E Docs to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # allow manual trigger from GitHub UI
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout this repo (doc-generator)
+        uses: actions/checkout@v4
+
+      # ── OPTION A (recommended): Angular source is a Git submodule ──────────
+      # Add your Angular repo as a submodule:
+      #   git submodule add https://github.com/YOUR_ORG/angular-app.git angular-src
+      # Then the submodule is checked out at whatever commit main points to.
+      # The tsconfig inside the submodule (angular-src/src/tsconfig.json) is used.
+      - name: Checkout Angular source submodule
+        run: git submodule update --init --recursive
+        continue-on-error: true   # no-op if you haven't set up a submodule yet
+
+      # ── OPTION B: Angular source is in a separate repo ──────────────────────
+      # Uncomment this block and set ANGULAR_REPO secret in GitHub repo settings.
+      # The tsconfig from *that repo's default branch* will be used.
+      #
+      # - name: Checkout Angular source repo
+      #   uses: actions/checkout@v4
+      #   with:
+      #     repository: ${{ secrets.ANGULAR_REPO }}   # e.g. YOUR_ORG/angular-ui
+      #     token: ${{ secrets.ANGULAR_REPO_TOKEN }}
+      #     path: angular-src
+      #
+      # - name: Point config at checked-out source
+      #   run: |
+      #     node -e "
+      #       const fs = require('fs');
+      #       const cfg = JSON.parse(fs.readFileSync('doc-gen.config.json','utf8'));
+      #       cfg.projectPath  = process.cwd() + '/angular-src/src';
+      #       cfg.tsConfigPath = process.cwd() + '/angular-src/src/tsconfig.json';
+      #       fs.writeFileSync('doc-gen.config.json', JSON.stringify(cfg, null, 2));
+      #     "
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install viewer dependencies
+        run: cd viewer-ui && npm ci
+
+      # ── Re-analyze from Angular source ───────────────────────────────────
+      # This runs the analyzer against the actual Angular tsconfig.
+      # The tsconfig branch/version used = whatever branch was checked out above.
+      - name: Analyze Angular source → generate flows.json
+        run: npm run analyze:sync
+        # If Angular source is not available (e.g. private repo without submodule),
+        # comment out this step — the committed docs/flows.json will be used instead.
+
+      # ── Build the static React viewer ────────────────────────────────────
+      - name: Build viewer
+        run: npm run build:viewer
+
+      # ── Deploy to GitHub Pages ────────────────────────────────────────────
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: viewer-ui/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
