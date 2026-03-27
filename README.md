@@ -60,7 +60,7 @@ Your Angular Source (.ts + .html)
 ### 1. Clone & install
 
 ```bash
-git clone https://github.com/YOUR_ORG/e2e-doc-generator.git
+git clone https://github.com/basmina/e2e-doc-generator.git
 cd e2e-doc-generator
 npm install
 cd viewer-ui && npm install && cd ..

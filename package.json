@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/YOUR_ORG/e2e-doc-generator.git"
+    "url": "https://github.com/basmina/e2e-doc-generator.git"
   },
   "scripts": {
     "analyze":        "ts-node src/analyzer.ts",
